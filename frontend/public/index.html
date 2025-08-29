@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calc App</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; }
+      form, .row { display: grid; gap: 10px; }
+      .row { grid-template-columns: 1fr 1fr; }
+      input, select, button { padding: 10px; font-size: 16px; }
+      .result { margin-top: 12px; font-weight: bold; }
+      pre { background: #f7f7f7; padding: 10px; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <h1>Calculadora (FastAPI + Node)</h1>
+
+    <form id="calcForm">
+      <div class="row">
+        <input id="a" type="number" step="any" placeholder="A" required />
+        <input id="b" type="number" step="any" placeholder="B" required />
+      </div>
+      <select id="op">
+        <option value="add">Sumar</option>
+        <option value="sub">Restar</option>
+        <option value="mul">Multiplicar</option>
+        <option value="div">Dividir</option>
+      </select>
+      <button type="submit">Calcular</button>
+    </form>
+
+    <div class="result" id="result"></div>
+
+    <hr />
+    <button id="btnHealth">Probar /api/health</button>
+    <pre id="out"></pre>
+
+    <script>
+      // Health
+      document.getElementById("btnHealth").onclick = async () => {
+        const r = await fetch("/api/health");
+        const j = await r.json();
+        document.getElementById("out").textContent = JSON.stringify(j, null, 2);
+      };
+
+      // Calc
+      const form = document.getElementById("calcForm");
+      const resultEl = document.getElementById("result");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        resultEl.textContent = "Calculando...";
+        const body = {
+          a: parseFloat(document.getElementById("a").value),
+          b: parseFloat(document.getElementById("b").value),
+          op: document.getElementById("op").value,
+        };
+        const r = await fetch("/api/calc", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await r.json();
+        resultEl.textContent =
+          data.result !== undefined ? `Resultado: ${data.result}` : `Error: ${data.error}`;
+      });
+    </script>
+  </body>
+</html>
